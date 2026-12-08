@@ -1,0 +1,31 @@
+# environment
+.env
+.env.*
+!.env.example
+
+# binary hasil build
+sispentri
+sispentri.exe
+*.exe
+*.so
+*.dylib
+
+# hasil test & profiling
+*.test
+*.out
+coverage.*
+
+# editor & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# log & file sementara
+*.log
+*.tmp
+*.bak
+
+# dependency
+vendor/
