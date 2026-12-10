@@ -56,3 +56,32 @@ func (h *PatientHandler) Delete(c *gin.Context) {
 		"message": "berhasil menghapus pasien",
 	})
 }
+
+func (h *PatientHandler) Update(c *gin.Context) {
+	var request dto.PatientRequest
+
+	idRaw := c.Param("id")
+	idPatient, err := strconv.Atoi(idRaw)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"message": "id patient tidak valid, pastikan angka",
+		})
+		return
+	}
+
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"message": "data yang dikirim tidak valid",
+		})
+		return
+	}
+
+	if err := h.service.UpdatePatient(c.Request.Context(), idPatient, request); err != nil {
+		handlerHelper.WriteError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"message": "pasien berhasil di update",
+	})
+}
