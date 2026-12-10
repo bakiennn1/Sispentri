@@ -29,6 +29,8 @@ func main() {
 
 	router := gin.Default()
 	router.POST("/patients", patientHandler.Create)
+	router.PUT("/patients/:id", patientHandler.Update)
+	router.DELETE("/patients/:id", patientHandler.Delete)
 
 	if err := router.Run(":8080"); err != nil {
 		log.Fatal("server gagal berjalan: ", err)
