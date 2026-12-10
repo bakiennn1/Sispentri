@@ -16,6 +16,7 @@ import (
 type UserRepository interface {
 	CreatePatient(ctx context.Context, data entity.Patient) error
 	DeletePatient(ctx context.Context, idPatient int) error
+	UpdatePatient(ctx context.Context, idPatient int, data entity.Patient) error
 }
 
 type userRepository struct {
@@ -45,6 +46,28 @@ func (r *userRepository) DeletePatient(ctx context.Context, idPatient int) error
 			return repoHelper.ValidateErrRepo(result.Error, pgErr)
 		}
 		return fmt.Errorf("500 - gagal menghapus data pasien: %w", result.Error)
+	}
+	if result.RowsAffected == 0 {
+		return variabel.ErrPatientNotFound
+	}
+	return nil
+}
+
+func (r *userRepository) UpdatePatient(ctx context.Context, idPatient int, data entity.Patient) error {
+	result := r.db.Model(&entity.Patient{}).
+		Where("id = ?", idPatient).
+		Updates(entity.Patient{
+			Name:      data.Name,
+			Age:       data.Age,
+			Gender:    data.Gender,
+			Device_id: data.Device_id,
+		})
+	if result.Error != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(result.Error, &pgErr) {
+			return repoHelper.ValidateErrRepo(result.Error, pgErr)
+		}
+		return fmt.Errorf("500 - gagal mengupdate data pasien: %w", result.Error)
 	}
 	if result.RowsAffected == 0 {
 		return variabel.ErrPatientNotFound
